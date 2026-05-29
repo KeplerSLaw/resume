@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>旅行日志 — 个人简历</title>
+  <link rel="stylesheet" href="css/pixel-system.css?v=3" />
+  <style>
+    /* ===========================================================
+       Journal Page — CRT Photo Gallery
+       =========================================================== */
+
+    .journal-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 88px 24px 72px;
+      gap: 28px;
+      min-height: 100vh;
+    }
+
+    .section-label {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-align: center;
+      padding: 6px 20px;
+      border: 2px solid var(--surface-light);
+      display: inline-block;
+      image-rendering: pixelated;
+      background: var(--surface);
+    }
+
+    /* CRT Monitor frame — warm wood tone */
+    .crt-monitor {
+      max-width: 860px;
+      width: 100%;
+      background: var(--bg-deep);
+      border: 12px solid #c8a060;
+      border-radius: 18px;
+      box-shadow:
+        inset 0 0 60px rgba(180,140,60,0.12),
+        0 0 0 4px #a08040,
+        0 0 0 8px #d4b878,
+        0 16px 48px rgba(120,80,20,0.2);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Screen glare */
+    .crt-monitor::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.06) 0%,
+        transparent 50%,
+        rgba(180,140,60,0.06) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+      border-radius: 6px;
+    }
+
+    /* Monitor label */
+    .monitor-brand {
+      text-align: center;
+      margin-bottom: 16px;
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      opacity: 0.6;
+    }
+
+    .monitor-title {
+      font-family: var(--font-pixel);
+      font-size: 18px;
+      color: var(--accent);
+      text-align: center;
+      letter-spacing: 0.08em;
+      text-shadow: 2px 2px 0 var(--px-shadow);
+      padding-bottom: 16px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid var(--surface-light);
+    }
+
+    /* Photo grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Photo card */
+    .photo-card {
+      background: var(--surface);
+      border: 3px solid var(--surface-light);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s var(--ease-pixel);
+      image-rendering: pixelated;
+      position: relative;
+    }
+
+    .photo-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow:
+        0 0 16px rgba(224, 144, 0, 0.2),
+        0 4px 0 var(--px-shadow);
+    }
+
+    .photo-card:active {
+      transform: translateY(0);
+    }
+
+    /* Photo placeholder */
+    .photo-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      image-rendering: pixelated;
+    }
+
+    .photo-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+    }
+
+    .photo-caption {
+      padding: 12px 14px;
+      border-top: 1px solid var(--surface-light);
+    }
+
+    .photo-caption .cap-title {
+      font-family: var(--font-body);
+      font-size: 24px;
+      color: var(--fg);
+      display: block;
+    }
+
+    .photo-caption .cap-date {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      display: block;
+      margin-top: 4px;
+    }
+
+    /* Gallery empty state */
+    .photo-empty {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      border: 2px dashed var(--surface-light);
+      image-rendering: pixelated;
+      gap: 12px;
+    }
+
+    .photo-empty .empty-icon {
+      font-size: 48px;
+      color: var(--surface-light);
+    }
+
+    .photo-empty .empty-text {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    /* Lightbox modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(10, 5, 0, 0.92);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      cursor: pointer;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-content {
+      max-width: 90vw;
+      max-height: 70vh;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow:
+        inset 0 0 0 3px var(--surface-light),
+        0 0 0 2px var(--px-shadow),
+        0 0 0 5px var(--border),
+        0 0 40px rgba(224,144,0,0.2);
+      image-rendering: pixelated;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lightbox-content img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      font-family: var(--font-body);
+      font-size: 24px;
+      color: var(--fg);
+      text-align: center;
+    }
+
+    .lightbox-close {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body class="crt-on">
+
+  <div class="starfield"></div>
+
+  <nav class="px-nav">
+    <a href="index.html">◆&nbsp;首页</a>
+    <a href="status.html">状态</a>
+    <a href="skills.html">技能</a>
+    <a href="quest-log.html">任务</a>
+    <a href="journal.html">日志</a>
+    <a href="inventory.html">物品</a>
+  </nav>
+
+  <main class="journal-page">
+
+    <span class="section-label">— 旅行日志 —</span>
+
+    <!-- CRT Monitor -->
+    <div class="crt-monitor">
+      <div class="monitor-brand">PIXEL-VIEW 2000</div>
+      <h2 class="monitor-title">[ 回忆画廊 ]</h2>
+
+      <div class="photo-grid anim-stagger">
+        <!-- Thailand travel photos -->
+        <div class="photo-card clickable" onclick="openLightbox(this)">
+          <div class="photo-img"><img src="mpqcy6bz-5365eb69a71542cefc10d71560d4ebff.jpg" alt="泰国旅行记录" loading="lazy" /></div>
+          <div class="photo-caption">
+            <span class="cap-title">泰国旅行 · 街景随拍</span>
+            <span class="cap-date">泰国 · 旅行记录</span>
+          </div>
+        </div>
+        <div class="photo-card clickable" onclick="openLightbox(this)">
+          <div class="photo-img"><img src="mpqcyc5h-c474c147c824e93a22f0c7dfa3941c9d.jpg" alt="泰国旅行风光" loading="lazy" /></div>
+          <div class="photo-caption">
+            <span class="cap-title">泰国旅行 · 城市印象</span>
+            <span class="cap-date">泰国 · 旅行记录</span>
+          </div>
+        </div>
+
+        <!-- Pets -->
+        <div class="photo-card clickable" onclick="openLightbox(this)">
+          <div class="photo-img"><img src="mpqcyjc5-2b502fda401326210715d31e4ef67611.jpg" alt="宠物狗 Milk" loading="lazy" /></div>
+          <div class="photo-caption">
+            <span class="cap-title">Milk · 我的狗狗</span>
+            <span class="cap-date">家庭成员 · 汪星人</span>
+          </div>
+        </div>
+        <div class="photo-card clickable" onclick="openLightbox(this)">
+          <div class="photo-img"><img src="mpqcymg5-8b74f029734f81717be33537b692274c.jpg" alt="猫咪 糯米" loading="lazy" /></div>
+          <div class="photo-caption">
+            <span class="cap-title">糯米 · 我的猫咪</span>
+            <span class="cap-date">家庭成员 · 喵星人</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-content">🖼</div>
+    <div class="lightbox-caption" id="lb-caption">——</div>
+    <div class="lightbox-close">[ 点击关闭 ]</div>
+  </div>
+
+  <script src="js/nav.js"></script>
+  <script>
+    function openLightbox(card) {
+      var img = card.querySelector('.photo-img');
+      var caption = card.querySelector('.cap-title');
+      var lb = document.getElementById('lightbox');
+      var lbContent = lb.querySelector('.lightbox-content');
+      var lbCaption = document.getElementById('lb-caption');
+      lbContent.innerHTML = img.innerHTML;
+      lbCaption.textContent = caption.textContent;
+      lb.classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
+</body>
+</html>

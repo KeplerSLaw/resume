@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>背包物品 — 个人简历</title>
+  <link rel="stylesheet" href="css/pixel-system.css?v=3" />
+  <style>
+    /* ===========================================================
+       Inventory Page — RPG Item Grid with Rarity System
+       =========================================================== */
+
+    .inventory-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 88px 24px 72px;
+      gap: 28px;
+      min-height: 100vh;
+    }
+
+    .section-label {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-align: center;
+      padding: 6px 20px;
+      border: 2px solid var(--surface-light);
+      display: inline-block;
+      image-rendering: pixelated;
+      background: var(--surface);
+    }
+
+    /* Inventory panel */
+    .inv-panel {
+      max-width: 840px;
+      width: 100%;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      padding: 32px;
+      box-shadow:
+        inset 0 0 0 3px var(--surface-light),
+        0 0 0 2px var(--px-shadow),
+        0 0 0 5px var(--border);
+      image-rendering: pixelated;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .inv-title {
+      font-family: var(--font-pixel);
+      font-size: 18px;
+      color: var(--accent);
+      text-align: center;
+      letter-spacing: 0.08em;
+      text-shadow: 2px 2px 0 var(--px-shadow);
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--surface-light);
+    }
+
+    /* Capacity bar */
+    .capacity-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      background: var(--bg-deep);
+      border: 2px solid var(--surface-light);
+      image-rendering: pixelated;
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .capacity-fill {
+      flex: 1;
+      height: 12px;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      image-rendering: pixelated;
+      overflow: hidden;
+    }
+
+    .capacity-fill-inner {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent3), var(--accent));
+      width: 50%;
+      transition: width 0.5s;
+    }
+
+    /* Item grid */
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    /* Item slot */
+    .item-slot {
+      background: var(--surface-alt);
+      border: 2px solid var(--surface-light);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.12s var(--ease-pixel);
+      position: relative;
+      image-rendering: pixelated;
+      text-align: center;
+    }
+
+    .item-slot:hover {
+      border-color: var(--border-light);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 0 var(--px-shadow);
+    }
+
+    .item-slot:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* Rarity borders */
+    .item-slot.rarity-common    { border-color: var(--rarity-common); }
+    .item-slot.rarity-rare      { border-color: var(--rarity-rare); }
+    .item-slot.rarity-epic      { border-color: var(--rarity-epic); }
+    .item-slot.rarity-legendary { border-color: var(--rarity-legendary); }
+
+    .item-slot.rarity-rare:hover,
+    .item-slot.rarity-epic:hover,
+    .item-slot.rarity-legendary:hover {
+      box-shadow:
+        0 0 12px rgba(224,144,0,0.2),
+        0 4px 0 var(--px-shadow);
+    }
+
+    .item-slot.rarity-legendary:hover {
+      box-shadow:
+        0 0 20px rgba(224,144,0,0.35),
+        0 4px 0 var(--px-shadow);
+    }
+
+    /* Item icon */
+    .item-icon {
+      font-size: 40px;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-deep);
+      border: 2px solid var(--surface-light);
+      image-rendering: pixelated;
+      position: relative;
+    }
+
+    /* Rarity glow on icon */
+    .rarity-legendary .item-icon {
+      border-color: var(--rarity-legendary);
+      box-shadow: 0 0 10px rgba(224, 144, 8, 0.25);
+    }
+
+    .rarity-epic .item-icon {
+      border-color: var(--rarity-epic);
+      box-shadow: 0 0 8px rgba(168, 56, 192, 0.2);
+    }
+
+    /* Item name */
+    .item-name {
+      font-family: var(--font-body);
+      font-size: 24px;
+      color: var(--fg);
+      line-height: 1.3;
+    }
+
+    /* Rarity tag */
+    .rarity-tag {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      padding: 3px 10px;
+      letter-spacing: 0.1em;
+      border: 1px solid;
+      image-rendering: pixelated;
+    }
+
+    .rarity-tag.common    { color: var(--rarity-common);    border-color: var(--rarity-common); }
+    .rarity-tag.rare      { color: var(--rarity-rare);      border-color: var(--rarity-rare); }
+    .rarity-tag.epic      { color: var(--rarity-epic);      border-color: var(--rarity-epic); }
+    .rarity-tag.legendary { color: var(--rarity-legendary); border-color: var(--rarity-legendary); }
+
+    /* Tooltip */
+    .item-tooltip {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-deep);
+      border: 2px solid var(--border);
+      padding: 12px 16px;
+      z-index: 50;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(120,80,20,0.2);
+      image-rendering: pixelated;
+    }
+
+    .item-slot:hover .item-tooltip {
+      display: block;
+    }
+
+    .item-tooltip .tt-name {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    .item-tooltip .tt-desc {
+      font-family: var(--font-body);
+      font-size: 22px;
+      color: var(--fg);
+      display: block;
+    }
+
+    .item-tooltip .tt-stat {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: 6px;
+    }
+
+    /* Legend */
+    .rarity-legend {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 12px;
+      background: var(--bg-deep);
+      border: 2px solid var(--surface-light);
+      image-rendering: pixelated;
+    }
+
+    .rarity-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .rarity-dot {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      image-rendering: pixelated;
+    }
+
+    .rarity-dot.common    { background: var(--rarity-common); }
+    .rarity-dot.rare      { background: var(--rarity-rare); }
+    .rarity-dot.epic      { background: var(--rarity-epic); }
+    .rarity-dot.legendary { background: var(--rarity-legendary); }
+
+    /* Gold counter */
+    .gold-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .gold-icon {
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body class="crt-on">
+
+  <div class="starfield"></div>
+
+  <nav class="px-nav">
+    <a href="index.html">◆&nbsp;首页</a>
+    <a href="status.html">状态</a>
+    <a href="skills.html">技能</a>
+    <a href="quest-log.html">任务</a>
+    <a href="journal.html">日志</a>
+    <a href="inventory.html">物品</a>
+  </nav>
+
+  <main class="inventory-page">
+
+    <span class="section-label">— 背包物品 —</span>
+
+    <div class="inv-panel anim-stagger">
+      <h2 class="inv-title">[ 物品背包 ]</h2>
+
+      <!-- Gold display -->
+      <div class="gold-display">
+        <span class="gold-icon">🪙</span>
+        <span>999 金币</span>
+      </div>
+
+      <!-- Capacity -->
+      <div class="capacity-bar">
+        <span>背包</span>
+        <div class="capacity-fill">
+          <div class="capacity-fill-inner"></div>
+        </div>
+        <span>5/10</span>
+      </div>
+
+      <!-- Item Grid -->
+      <div class="inv-grid">
+        <!-- 游戏 — 传说 -->
+        <div class="item-slot rarity-legendary clickable">
+          <div class="item-icon">🎮</div>
+          <span class="item-name">游戏</span>
+          <span class="rarity-tag legendary">传说</span>
+          <div class="item-tooltip">
+            <span class="tt-name">传说物品 · 游戏</span>
+            <span class="tt-desc">从FC时代到次世代，游戏是刻在DNA里的热爱</span>
+            <span class="tt-stat">熟练度: 95 / 100</span>
+          </div>
+        </div>
+
+        <!-- Vibe Coding — 史诗 -->
+        <div class="item-slot rarity-epic clickable">
+          <div class="item-icon">💻</div>
+          <span class="item-name">Vibe Coding</span>
+          <span class="rarity-tag epic">史诗</span>
+          <div class="item-tooltip">
+            <span class="tt-name">史诗物品 · 编程创作</span>
+            <span class="tt-desc">用AI工具将创意变成现实，享受建造的乐趣</span>
+            <span class="tt-stat">熟练度: 80 / 100</span>
+          </div>
+        </div>
+
+        <!-- 健身 — 稀有 -->
+        <div class="item-slot rarity-rare clickable">
+          <div class="item-icon">🏋</div>
+          <span class="item-name">健身</span>
+          <span class="rarity-tag rare">稀有</span>
+          <div class="item-tooltip">
+            <span class="tt-name">稀有物品 · 力量训练</span>
+            <span class="tt-desc">保持身体的最佳状态，力量与耐力的日常修炼</span>
+            <span class="tt-stat">熟练度: 70 / 100</span>
+          </div>
+        </div>
+
+        <!-- 旅行 — 稀有 -->
+        <div class="item-slot rarity-rare clickable">
+          <div class="item-icon">✈</div>
+          <span class="item-name">旅行</span>
+          <span class="rarity-tag rare">稀有</span>
+          <div class="item-tooltip">
+            <span class="tt-name">稀有物品 · 探索世界</span>
+            <span class="tt-desc">用脚步丈量不同的城市，收集旅途中的风景与故事</span>
+            <span class="tt-stat">熟练度: 60 / 100</span>
+          </div>
+        </div>
+
+        <!-- 户外运动 — 普通 -->
+        <div class="item-slot rarity-common clickable">
+          <div class="item-icon">⛰</div>
+          <span class="item-name">户外运动</span>
+          <span class="rarity-tag common">普通</span>
+          <div class="item-tooltip">
+            <span class="tt-name">普通物品 · 户外探索</span>
+            <span class="tt-desc">登山、徒步、露营——走进自然是最好的充电方式</span>
+            <span class="tt-stat">熟练度: 45 / 100</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rarity Legend -->
+      <div class="rarity-legend">
+        <div class="rarity-legend-item">
+          <span class="rarity-dot legendary"></span> 传说
+        </div>
+        <div class="rarity-legend-item">
+          <span class="rarity-dot epic"></span> 史诗
+        </div>
+        <div class="rarity-legend-item">
+          <span class="rarity-dot rare"></span> 稀有
+        </div>
+        <div class="rarity-legend-item">
+          <span class="rarity-dot common"></span> 普通
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script>
+    /* Tooltip positioning fix — keep within viewport */
+    document.querySelectorAll('.item-slot').forEach(function (slot) {
+      slot.addEventListener('mouseenter', function () {
+        var tip = slot.querySelector('.item-tooltip');
+        if (!tip) return;
+        var rect = tip.getBoundingClientRect();
+        if (rect.left < 0) tip.style.left = '0';
+        if (rect.right > window.innerWidth) tip.style.left = 'auto';
+      });
+    });
+  </script>
+</body>
+</html>

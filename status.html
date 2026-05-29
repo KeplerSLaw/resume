@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>角色状态 — 个人简历</title>
+  <link rel="stylesheet" href="css/pixel-system.css?v=3" />
+  <style>
+    /* ===========================================================
+       Status Page — Character Card + Dialog Box
+       =========================================================== */
+
+    .status-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 88px 24px 72px;
+      gap: 32px;
+      min-height: 100vh;
+    }
+
+    /* Character card */
+    .char-card {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+      max-width: 780px;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Portrait frame */
+    .portrait-frame {
+      width: 200px;
+      height: 244px;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow:
+        inset 0 0 0 3px var(--surface-light),
+        0 0 0 2px var(--px-shadow),
+        0 0 0 5px var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      image-rendering: pixelated;
+    }
+
+    .portrait-frame::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 2px dashed var(--surface-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Name plate */
+    .name-plate {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-deep);
+      border-top: 2px solid var(--border);
+      padding: 8px 12px;
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--accent);
+      text-align: center;
+      letter-spacing: 0.1em;
+      z-index: 2;
+    }
+
+    /* Info panel */
+    .info-panel {
+      flex: 1;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .info-header {
+      font-family: var(--font-pixel);
+      font-size: 20px;
+      color: var(--accent);
+      text-shadow: 2px 2px 0 var(--px-shadow);
+      letter-spacing: 0.06em;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--surface-light);
+    }
+
+    .info-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--surface-alt);
+    }
+
+    .info-row .label {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+      width: 90px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .info-row .value {
+      font-family: var(--font-body);
+      font-size: 26px;
+      color: var(--fg);
+    }
+
+    /* Mini stats */
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .mini-stat {
+      background: var(--surface-alt);
+      border: 2px solid var(--surface-light);
+      padding: 14px;
+      text-align: center;
+      image-rendering: pixelated;
+    }
+
+    .mini-stat .stat-val {
+      font-family: var(--font-pixel);
+      font-size: 22px;
+      color: var(--accent);
+      display: block;
+    }
+
+    .mini-stat .stat-lbl {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 6px;
+      display: block;
+    }
+
+    /* Dialog box */
+    .dialog-box {
+      max-width: 780px;
+      width: 100%;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      padding: 24px 28px;
+      position: relative;
+      box-shadow:
+        inset 0 0 0 3px var(--surface-light),
+        0 0 0 2px var(--px-shadow),
+        0 0 0 5px var(--border);
+      image-rendering: pixelated;
+    }
+
+    .dialog-box::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 24px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 10px solid var(--border);
+      image-rendering: pixelated;
+    }
+
+    .dialog-name {
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 14px;
+      letter-spacing: 0.08em;
+    }
+
+    .dialog-text {
+      font-family: var(--font-body);
+      font-size: 26px;
+      color: var(--fg);
+      line-height: 1.6;
+      min-height: 60px;
+    }
+
+    .dialog-text .caret {
+      display: inline-block;
+      width: 10px;
+      height: 22px;
+      background: var(--accent);
+      animation: blink-caret 0.6s steps(2) infinite;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    @keyframes blink-caret {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Continue indicator */
+    .dialog-next {
+      position: absolute;
+      bottom: 14px;
+      right: 24px;
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+      animation: blinkText 1.5s infinite;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Section title */
+    .section-label {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-align: center;
+      padding: 6px 20px;
+      border: 2px solid var(--surface-light);
+      display: inline-block;
+      image-rendering: pixelated;
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body class="crt-on">
+
+  <div class="starfield"></div>
+
+  <nav class="px-nav">
+    <a href="index.html">◆&nbsp;首页</a>
+    <a href="status.html">状态</a>
+    <a href="skills.html">技能</a>
+    <a href="quest-log.html">任务</a>
+    <a href="journal.html">日志</a>
+    <a href="inventory.html">物品</a>
+  </nav>
+
+  <main class="status-page">
+
+    <span class="section-label">— 角色状态 —</span>
+
+    <div class="char-card anim-stagger">
+      <!-- Portrait -->
+      <div class="portrait-frame anim-glow">
+        <img class="portrait-img" src="mpqczqun-fdbf0e3d090be9908bb74361f35fe94b.jpg" alt="头像" />
+        <div class="name-plate">Lv. 27</div>
+      </div>
+
+      <!-- Info -->
+      <div class="info-panel">
+        <h2 class="info-header">[ 角色档案 ]</h2>
+
+        <div class="info-row">
+          <span class="label">姓名</span>
+          <span class="value">霍文渊</span>
+        </div>
+        <div class="info-row">
+          <span class="label">称号</span>
+          <span class="value">广告创意策划</span>
+        </div>
+        <div class="info-row">
+          <span class="label">所在地</span>
+          <span class="value">广州</span>
+        </div>
+        <div class="info-row">
+          <span class="label">职业</span>
+          <span class="value">创意编导</span>
+        </div>
+        <div class="info-row">
+          <span class="label">学历</span>
+          <span class="value">内蒙古民族大学 · 广播电视编导 · 本科</span>
+        </div>
+        <div class="info-row">
+          <span class="label">联系方式</span>
+          <span class="value">18647288679 · 1015838444@qq.com</span>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <span class="stat-val">5年</span>
+            <span class="stat-lbl">工作年限</span>
+          </div>
+          <div class="mini-stat">
+            <span class="stat-val">11+</span>
+            <span class="stat-lbl">S级项目数</span>
+          </div>
+          <div class="mini-stat">
+            <span class="stat-val">6</span>
+            <span class="stat-lbl">核心技能</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dialog box with typewriter -->
+    <div class="dialog-box anim-stagger" style="animation-delay: 0.5s;">
+      <div class="dialog-name">📖 自我介绍.txt</div>
+      <div class="dialog-text" id="dialog-text">
+        <span id="typewriter-target">—— 此处将填入你的个人简介，介绍你的背景、职业方向和核心优势。点击右下角继续...</span>
+        <span class="caret"></span>
+      </div>
+      <div class="dialog-next" onclick="typewriterStart()" title="下一页">▼ 继续</div>
+    </div>
+
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script>
+    /* Typewriter effect — placeholder for real content */
+    var typewriterContent = [
+      '拥有5年游戏发行行业经验，专注于买量、星广联投及品牌渠道的创意策划与执行，成功推动多个项目的素材投放效率提升与用户转化率优化。',
+      '熟悉市场上的各类多模态Agent，能够训练Skill进行数据分析和素材脚本的快速产出，熟悉目前市场上主流生产类大模型。',
+      '对市场动态保持高度敏感，能够结合网络热点与新兴趋势，策划具有传播力的创意内容，有效提升产品曝光度与市场竞争力。',
+      '具备良好的跨部门协作能力，与投放、制作及运营团队高效配合，确保项目在多环节中顺利推进。',
+      '熟练运用数据分析工具，通过监控素材消耗、付费转化率、点击率等关键指标，持续优化营销素材表现，提升整体投放ROI。',
+      '善于在买量营销中提出创新方案，结合市场反馈，设计具有吸引力的创意内容，有效提升用户参与度与品牌认知度。'
+    ];
+    var twIdx = 0;
+
+    function typewriterStart() {
+      if (twIdx >= typewriterContent.length) {
+        twIdx = 0;
+      }
+      var target = document.getElementById('typewriter-target');
+      var dialogText = document.getElementById('dialog-text');
+      // Type out text
+      var text = typewriterContent[twIdx];
+      target.textContent = '';
+      var i = 0;
+      var caret = dialogText.querySelector('.caret');
+      function type() {
+        if (i < text.length) {
+          target.textContent += text[i];
+          i++;
+          setTimeout(type, 40 + Math.random() * 40);
+        } else {
+          // Re-add caret
+          if (caret) caret.style.display = 'inline-block';
+        }
+      }
+      if (caret) caret.style.display = 'none';
+      type();
+      twIdx++;
+    }
+
+    // Auto-start after a short delay
+    setTimeout(typewriterStart, 800);
+  </script>
+</body>
+</html>

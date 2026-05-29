@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "QUEST BOARD — 像素RPG个人简历",
+  "entry": "pixel-rpg-resume.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-05-28T09:49:11.650Z",
+  "updatedAt": "2026-05-28T09:49:11.661Z",
+  "metadata": {
+    "identifier": "pixel-rpg-resume",
+    "artifactType": "text/html",
+    "inferred": false
+  }
+}

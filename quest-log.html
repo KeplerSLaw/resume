@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>任务记录 — 个人简历</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="stylesheet" href="css/pixel-system.css?v=3" />
+  <style>
+    /* ===========================================================
+       Quest Log — Achievement-First Design
+       =========================================================== */
+
+    .quest-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 88px 24px 72px;
+      gap: 32px;
+      min-height: 100vh;
+    }
+
+    .section-label {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-align: center;
+      padding: 6px 20px;
+      border: 2px solid var(--surface-light);
+      display: inline-block;
+      image-rendering: pixelated;
+      background: var(--surface);
+    }
+
+    /* ── Quest Card ── */
+    .quest-card {
+      max-width: 880px;
+      width: 100%;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      padding: 0;
+      box-shadow:
+        inset 0 0 0 3px var(--surface-light),
+        0 0 0 2px var(--px-shadow),
+        0 0 0 5px var(--border);
+      image-rendering: pixelated;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s var(--ease-smooth);
+      margin-bottom: 8px;
+    }
+
+    .quest-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Header Bar ── */
+    .quest-card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 24px;
+      background: var(--bg-deep);
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .quest-card-header .quest-num {
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .quest-card-header .quest-company {
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      color: var(--fg);
+      flex: 1;
+      letter-spacing: 0.04em;
+    }
+
+    .quest-card-header .quest-period {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .quest-status-tag {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      padding: 4px 10px;
+      letter-spacing: 0.1em;
+      border: 2px solid;
+      image-rendering: pixelated;
+    }
+
+    .quest-status-tag.done {
+      color: var(--success);
+      border-color: var(--success);
+      background: rgba(58, 136, 40, 0.08);
+    }
+
+    .quest-status-tag.active {
+      color: var(--accent2);
+      border-color: var(--accent);
+      background: rgba(224, 144, 0, 0.08);
+      animation: glowPulseTag 2s ease-in-out infinite;
+    }
+
+    @keyframes glowPulseTag {
+      0%, 100% { box-shadow: 0 0 4px rgba(224,144,0,0.2); }
+      50% { box-shadow: 0 0 12px rgba(224,144,0,0.4); }
+    }
+
+    /* ── Hero Metrics Row ── */
+    .quest-hero-metrics {
+      display: flex;
+      gap: 3px;
+      padding: 20px 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-metric {
+      flex: 1;
+      min-width: 140px;
+      text-align: center;
+      padding: 16px 12px;
+      border: 2px solid var(--surface-light);
+      background: var(--surface-alt);
+      image-rendering: pixelated;
+    }
+
+    .hero-metric .metric-number {
+      font-family: var(--font-pixel);
+      font-size: clamp(22px, 3vw, 34px);
+      color: var(--accent);
+      display: block;
+      line-height: 1.2;
+      text-shadow: 2px 2px 0 var(--px-shadow);
+    }
+
+    .hero-metric .metric-label {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-top: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-metric.highlight {
+      border-color: var(--accent);
+      background: rgba(224, 144, 0, 0.06);
+    }
+
+    .hero-metric.highlight .metric-number {
+      color: var(--accent2);
+      text-shadow: 2px 2px 0 var(--px-shadow), 0 0 16px rgba(224,144,0,0.2);
+    }
+
+    /* ── Achievements Grid ── */
+    .quest-achievements {
+      padding: 0 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .achievement-label {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
+    }
+
+    .achievement-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      image-rendering: pixelated;
+    }
+
+    .achievement-row .ach-icon {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .achievement-row .ach-text {
+      font-family: var(--font-body);
+      font-size: 24px;
+      color: var(--fg);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .achievement-row .ach-text strong {
+      font-family: var(--font-pixel);
+      font-size: 15px;
+      color: var(--accent2);
+      font-weight: normal;
+    }
+
+    /* ── Responsibilities (collapsed by default) ── */
+    .quest-duties-toggle {
+      padding: 0 24px 16px;
+    }
+
+    .duties-btn {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+      background: none;
+      border: 2px solid var(--surface-light);
+      padding: 8px 16px;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      transition: all 0.1s var(--ease-pixel);
+      image-rendering: pixelated;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .duties-btn:hover {
+      border-color: var(--border);
+      color: var(--fg);
+      background: var(--surface-alt);
+    }
+
+    .duties-btn .arrow-icon {
+      display: inline-block;
+      transition: transform 0.2s;
+      font-size: 10px;
+    }
+
+    .duties-btn.open .arrow-icon {
+      transform: rotate(90deg);
+    }
+
+    .quest-duties-content {
+      display: none;
+      margin-top: 12px;
+      padding: 16px;
+      background: var(--bg-deep);
+      border: 2px solid var(--surface-light);
+      image-rendering: pixelated;
+    }
+
+    .quest-duties-content.show {
+      display: block;
+    }
+
+    .quest-duties-content .duty-item {
+      font-family: var(--font-body);
+      font-size: 22px;
+      color: var(--muted);
+      line-height: 1.6;
+      padding: 6px 0;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .quest-duties-content .duty-item::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-family: var(--font-pixel);
+      font-size: 11px;
+    }
+
+    /* ── Future Entry ── */
+    .quest-future {
+      max-width: 880px;
+      width: 100%;
+      text-align: center;
+      padding: 28px;
+      border: 2px dashed var(--surface-light);
+      opacity: 0.5;
+      image-rendering: pixelated;
+    }
+
+    .quest-future .future-name {
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .quest-future .future-hint {
+      font-family: var(--font-body);
+      font-size: 22px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body class="crt-on">
+
+  <div class="starfield"></div>
+
+  <nav class="px-nav">
+    <a href="index.html">◆&nbsp;首页</a>
+    <a href="status.html">状态</a>
+    <a href="skills.html">技能</a>
+    <a href="quest-log.html">任务</a>
+    <a href="journal.html">日志</a>
+    <a href="inventory.html">物品</a>
+  </nav>
+
+  <main class="quest-page">
+
+    <span class="section-label">— 任务记录 —</span>
+
+    <!-- ═══ Quest 1: 派瑞威行 (Current) ═══ -->
+    <div class="quest-card">
+      <div class="quest-card-header">
+        <span class="quest-num">[ 当前任务 ]</span>
+        <span class="quest-company">北京派瑞威行互联技术有限公司</span>
+        <span class="quest-status-tag active">进行中</span>
+        <span class="quest-period">2025.05 — 至今</span>
+      </div>
+
+      <!-- Hero metrics -->
+      <div class="quest-hero-metrics">
+        <div class="hero-metric highlight">
+          <span class="metric-number">1 亿+</span>
+          <span class="metric-label">个人项目总消耗</span>
+        </div>
+        <div class="hero-metric highlight">
+          <span class="metric-number">600+</span>
+          <span class="metric-label">产出视频素材</span>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-number">15 万+</span>
+          <span class="metric-label">星广账号总收益</span>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-number">S 级</span>
+          <span class="metric-label">服务商蝉联</span>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="quest-achievements">
+        <span class="achievement-label">★ 战果汇报</span>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text">主导<strong>《仙遇》《万国觉醒》《时尚百货城》《源星战域》《超自然行动组》《向僵尸开炮》《三角洲行动》</strong>等S级项目，一年内个人负责项目总消耗破亿</span>
+        </div>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text">独立设计制作<strong>600+视频素材</strong>，每月均有稳定爆款产出，个人运营星广账号总收益超15万</span>
+        </div>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text"><strong>0→1搭建创意团队</strong>，负责组内全部案例、模板、SOP的产出和优化，从7月起蝉联S级服务商至今</span>
+        </div>
+      </div>
+
+      <!-- Duties (collapsed) -->
+      <div class="quest-duties-toggle">
+        <button class="duties-btn" onclick="toggleDuties(this)">
+          职位：创意编导 <span class="arrow-icon">▸</span>
+        </button>
+        <div class="quest-duties-content">
+          <div class="duty-item">独立负责多个游戏项目的创意方案撰写，统筹素材制作全流程</div>
+          <div class="duty-item">建立并执行素材审核与风控机制，确保品牌调性及合规</div>
+          <div class="duty-item">主导团队创意支持体系搭建，输出高分案例、模板及优化方案</div>
+          <div class="duty-item">搭建与投放、销售部门的协作流程</div>
+          <div class="duty-item">负责对接KOL、KOC及MCN资源，基于账号画像优化素材策略</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Quest 2: 自主创业 ═══ -->
+    <div class="quest-card">
+      <div class="quest-card-header">
+        <span class="quest-num">[ 任务 02 ]</span>
+        <span class="quest-company">自主创业</span>
+        <span class="quest-status-tag done">已完成</span>
+        <span class="quest-period">2023.07 — 2025.05</span>
+      </div>
+
+      <div class="quest-hero-metrics">
+        <div class="hero-metric highlight">
+          <span class="metric-number">100 万+</span>
+          <span class="metric-label">单条最高曝光</span>
+        </div>
+        <div class="hero-metric highlight">
+          <span class="metric-number">50 万+</span>
+          <span class="metric-label">多次单条曝光</span>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-number">10 万+</span>
+          <span class="metric-label">B站单条播放</span>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-number">3 + 15</span>
+          <span class="metric-label">管理创意+制作团队</span>
+        </div>
+      </div>
+
+      <div class="quest-achievements">
+        <span class="achievement-label">★ 战果汇报</span>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text">所参与多个项目均有<strong>百万以上曝光量</strong>，产出单条曝光50万+、100万+多条素材</span>
+        </div>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text">官号营销素材单条<strong>B站10万+播放</strong>，营销类视频最高记录</span>
+        </div>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text">多个项目<strong>从0到1全流程策划</strong>，覆盖创意方案、投放周期、素材审核与数据优化</span>
+        </div>
+      </div>
+
+      <div class="quest-duties-toggle">
+        <button class="duties-btn" onclick="toggleDuties(this)">
+          职位：广告创意策划 <span class="arrow-icon">▸</span>
+        </button>
+        <div class="quest-duties-content">
+          <div class="duty-item">负责对接甲方和二级供应商，保证素材产出质量和整体时间稳定</div>
+          <div class="duty-item">参与多个项目从0-1买量全流程策划，拟写创意方案，制定投放周期</div>
+          <div class="duty-item">跟进项目创意方向变化，根据数据优化制作风格</div>
+          <div class="duty-item">参与游戏官方账号创意方案产出和脚本输出</div>
+          <div class="duty-item">安排和勾兑手下3+创意和15+制作员工工作</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Quest 3: 网易 ═══ -->
+    <div class="quest-card">
+      <div class="quest-card-header">
+        <span class="quest-num">[ 任务 03 ]</span>
+        <span class="quest-company">网易（杭州）网络有限公司</span>
+        <span class="quest-status-tag done">已完成</span>
+        <span class="quest-period">2021.08 — 2023.03</span>
+      </div>
+
+      <div class="quest-hero-metrics">
+        <div class="hero-metric highlight">
+          <span class="metric-number">200+</span>
+          <span class="metric-label">产出素材数</span>
+        </div>
+        <div class="hero-metric highlight">
+          <span class="metric-number">10+</span>
+          <span class="metric-label">破百万消耗素材</span>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-number">5600+</span>
+          <span class="metric-label">直播转化用户</span>
+        </div>
+        <div class="hero-metric">
+          <span class="metric-number">40 万+</span>
+          <span class="metric-label">单批次消耗</span>
+        </div>
+      </div>
+
+      <div class="quest-achievements">
+        <span class="achievement-label">★ 战果汇报</span>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text">负责永劫无间买量期间，组内共产出素材<strong>200+条</strong>，单条破百万消耗超过<strong>10条</strong>，核心创意素材多次为当月消耗第一</span>
+        </div>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text">策划不同专题内容：英雄人设塑造、福利促销、龙王系列短剧、历史文化传播等</span>
+        </div>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text">直播买量：<strong>30天内单项目转化用户5600+</strong>，总消耗200万+</span>
+        </div>
+        <div class="achievement-row">
+          <span class="ach-icon">◆</span>
+          <span class="ach-text">《实况足球》世界杯期间<strong>单批次素材消耗40万+</strong></span>
+        </div>
+      </div>
+
+      <div class="quest-duties-toggle">
+        <button class="duties-btn" onclick="toggleDuties(this)">
+          职位：广告创意设计 <span class="arrow-icon">▸</span>
+        </button>
+        <div class="quest-duties-content">
+          <div class="duty-item">负责永劫无间、天谕手游、率土之滨、实况足球等多款游戏买量创意策划方案拟写</div>
+          <div class="duty-item">涵盖效果类广告脚本、传播向脚本、IP联动专项策划、直播方案等</div>
+          <div class="duty-item">海外UA共研：负责在研项目海外测试，辅助产品修改，协助项目组调整方向</div>
+          <div class="duty-item">直播专项策划：针对不同卖点、用户进行直播买量策划，拟写白皮书与直播脚本</div>
+          <div class="duty-item">负责组内实习生培训，审阅稿件，管理疏通各项目人员调配</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Future -->
+    <div class="quest-future">
+      <div class="future-name">任务 04: ???</div>
+      <div class="future-hint">下一段冒险，等待开启…</div>
+    </div>
+
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script>
+    /* ── Scroll reveal ── */
+    function revealQuests() {
+      var cards = document.querySelectorAll('.quest-card');
+      cards.forEach(function (card, i) {
+        var rect = card.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.85) {
+          setTimeout(function () {
+            card.classList.add('visible');
+          }, i * 150);
+        }
+      });
+    }
+
+    window.addEventListener('scroll', revealQuests);
+    window.addEventListener('load', function () {
+      setTimeout(revealQuests, 300);
+    });
+
+    /* ── Toggle duties ── */
+    function toggleDuties(btn) {
+      var content = btn.nextElementSibling;
+      var isOpen = content.classList.contains('show');
+      content.classList.toggle('show');
+      btn.classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

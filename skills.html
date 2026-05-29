@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>技能与能力 — 个人简历</title>
+  <link rel="stylesheet" href="css/pixel-system.css?v=3" />
+  <style>
+    /* ===========================================================
+       Skills Page — Stat Panel with Animated Bars
+       =========================================================== */
+
+    .skills-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 88px 24px 72px;
+      gap: 28px;
+      min-height: 100vh;
+    }
+
+    .section-label {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-align: center;
+      padding: 6px 20px;
+      border: 2px solid var(--surface-light);
+      display: inline-block;
+      image-rendering: pixelated;
+      background: var(--surface);
+    }
+
+    .skills-panel {
+      max-width: 840px;
+      width: 100%;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      padding: 32px;
+      box-shadow:
+        inset 0 0 0 3px var(--surface-light),
+        0 0 0 2px var(--px-shadow),
+        0 0 0 5px var(--border);
+      image-rendering: pixelated;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .skills-title {
+      font-family: var(--font-pixel);
+      font-size: 18px;
+      color: var(--accent);
+      text-align: center;
+      letter-spacing: 0.08em;
+      text-shadow: 2px 2px 0 var(--px-shadow);
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--surface-light);
+    }
+
+    /* Skill category */
+    .skill-category {
+      margin-bottom: 4px;
+    }
+
+    .skill-cat-label {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--accent2);
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+      padding-left: 4px;
+    }
+
+    /* Stat bar row */
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--surface-alt);
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      background: var(--surface-alt);
+      border: 2px solid var(--surface-light);
+      image-rendering: pixelated;
+    }
+
+    .stat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stat-name {
+      font-family: var(--font-body);
+      font-size: 24px;
+      color: var(--fg);
+      margin-bottom: 6px;
+    }
+
+    .stat-bar-track {
+      width: 100%;
+      height: 18px;
+      background: var(--bg-deep);
+      border: 2px solid var(--surface-light);
+      position: relative;
+      image-rendering: pixelated;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      transition: width 1.2s var(--ease-smooth);
+      position: relative;
+    }
+
+    .stat-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 6px,
+        rgba(255,255,255,0.08) 6px,
+        rgba(255,255,255,0.08) 8px
+      );
+    }
+
+    .fill-gold   { background: linear-gradient(90deg, var(--accent3), var(--accent)); }
+    .fill-orange { background: linear-gradient(90deg, var(--accent3), var(--accent2)); }
+    .fill-amber  { background: linear-gradient(90deg, #8b6914, var(--accent)); }
+
+    .stat-level {
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      color: var(--accent);
+      width: 56px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Level label */
+    .stat-level-label {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      display: block;
+    }
+
+    /* Decorative stat point counter */
+    .sp-counter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px;
+      background: var(--bg-deep);
+      border: 2px solid var(--surface-light);
+      image-rendering: pixelated;
+      margin-top: 8px;
+    }
+
+    .sp-counter .sp-label {
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .sp-counter .sp-value {
+      font-family: var(--font-pixel);
+      font-size: 26px;
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(224, 144, 0, 0.3);
+    }
+
+    .sp-counter .sp-max {
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .stat-icon { width: 36px; height: 36px; font-size: 20px; }
+      .stat-name { font-size: 22px; }
+      .stat-level { font-size: 12px; width: 44px; }
+    }
+  </style>
+</head>
+<body class="crt-on">
+
+  <div class="starfield"></div>
+
+  <nav class="px-nav">
+    <a href="index.html">◆&nbsp;首页</a>
+    <a href="status.html">状态</a>
+    <a href="skills.html">技能</a>
+    <a href="quest-log.html">任务</a>
+    <a href="journal.html">日志</a>
+    <a href="inventory.html">物品</a>
+  </nav>
+
+  <main class="skills-page">
+
+    <span class="section-label">— 技能与能力 —</span>
+
+    <div class="skills-panel anim-stagger">
+      <h2 class="skills-title">[ 属性面板 ]</h2>
+
+      <!-- Category: 创意核心 -->
+      <div class="skill-category">
+        <div class="skill-cat-label">▲ 创意核心</div>
+
+        <div class="stat-row">
+          <div class="stat-icon">💡</div>
+          <div class="stat-info">
+            <div class="stat-name">创意策划</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-gold" style="width:0%" data-width="95%"></div>
+            </div>
+          </div>
+          <div class="stat-level">95<span class="stat-level-label">Lv.</span></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-icon">🎬</div>
+          <div class="stat-info">
+            <div class="stat-name">素材制作</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-gold" style="width:0%" data-width="90%"></div>
+            </div>
+          </div>
+          <div class="stat-level">90<span class="stat-level-label">Lv.</span></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-icon">📝</div>
+          <div class="stat-info">
+            <div class="stat-name">脚本撰写</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-gold" style="width:0%" data-width="88%"></div>
+            </div>
+          </div>
+          <div class="stat-level">88<span class="stat-level-label">Lv.</span></div>
+        </div>
+      </div>
+
+      <!-- Category: 数据与技术 -->
+      <div class="skill-category">
+        <div class="skill-cat-label">▲ 数据与技术</div>
+
+        <div class="stat-row">
+          <div class="stat-icon">📊</div>
+          <div class="stat-info">
+            <div class="stat-name">数据分析</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-orange" style="width:0%" data-width="85%"></div>
+            </div>
+          </div>
+          <div class="stat-level">85<span class="stat-level-label">Lv.</span></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-icon">🤖</div>
+          <div class="stat-info">
+            <div class="stat-name">AI 工具应用</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-orange" style="width:0%" data-width="85%"></div>
+            </div>
+          </div>
+          <div class="stat-level">85<span class="stat-level-label">Lv.</span></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-icon">🔍</div>
+          <div class="stat-info">
+            <div class="stat-name">市场洞察</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-orange" style="width:0%" data-width="82%"></div>
+            </div>
+          </div>
+          <div class="stat-level">82<span class="stat-level-label">Lv.</span></div>
+        </div>
+      </div>
+
+      <!-- Category: 管理与协作 -->
+      <div class="skill-category">
+        <div class="skill-cat-label">▲ 管理与协作</div>
+
+        <div class="stat-row">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <div class="stat-name">团队管理</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-amber" style="width:0%" data-width="80%"></div>
+            </div>
+          </div>
+          <div class="stat-level">80<span class="stat-level-label">Lv.</span></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-icon">🔗</div>
+          <div class="stat-info">
+            <div class="stat-name">资源整合</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-amber" style="width:0%" data-width="85%"></div>
+            </div>
+          </div>
+          <div class="stat-level">85<span class="stat-level-label">Lv.</span></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-icon">🤝</div>
+          <div class="stat-info">
+            <div class="stat-name">跨部门协作</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-amber" style="width:0%" data-width="82%"></div>
+            </div>
+          </div>
+          <div class="stat-level">82<span class="stat-level-label">Lv.</span></div>
+        </div>
+      </div>
+
+      <!-- SP Counter -->
+      <div class="sp-counter">
+        <span class="sp-label">技能点数</span>
+        <span class="sp-value">772</span>
+        <span class="sp-max">/ 900</span>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="js/nav.js"></script>
+  <script>
+    /* Animate stat bars on load */
+    window.addEventListener('DOMContentLoaded', function () {
+      var bars = document.querySelectorAll('.stat-bar-fill');
+      bars.forEach(function (bar, i) {
+        var target = bar.getAttribute('data-width');
+        setTimeout(function () {
+          bar.style.width = target;
+        }, 200 + i * 80);
+      });
+    });
+
+    /* Re-animate on scroll reveal */
+    var animated = false;
+    window.addEventListener('scroll', function () {
+      if (animated) return;
+      var panel = document.querySelector('.skills-panel');
+      if (!panel) return;
+      var rect = panel.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.8) {
+        animated = true;
+        var bars = document.querySelectorAll('.stat-bar-fill');
+        bars.forEach(function (bar, i) {
+          bar.style.width = '0%';
+          setTimeout(function () {
+            bar.style.width = bar.getAttribute('data-width');
+          }, 100 + i * 80);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
